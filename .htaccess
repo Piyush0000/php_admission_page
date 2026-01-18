@@ -1,0 +1,42 @@
+# DTU Admission System - Security and Configuration
+
+# Disable directory browsing
+Options -Indexes
+
+# Set default charset
+AddDefaultCharset UTF-8
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+</IfModule>
+
+# PHP settings
+php_flag display_errors Off
+php_flag log_errors On
+php_value error_log ./logs/php_errors.log
+
+# File upload restrictions
+php_value upload_max_filesize 5M
+php_value post_max_size 6M
+php_value max_execution_time 300
+
+# Protect sensitive files
+<Files "config.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+<Files "database_schema.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# URL Rewriting (if needed)
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
